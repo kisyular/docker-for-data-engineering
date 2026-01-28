@@ -8,8 +8,6 @@ services:
       - .env
     networks:
       - mysql_mysql-network
-    depends_on:
-      - mysql
     restart: unless-stopped
 
 networks:

@@ -1,7 +1,8 @@
 from fastapi import FastAPI, HTTPException
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 import pymysql
 from typing import List, Optional
+from datetime import datetime
 import os
 
 app = FastAPI(
@@ -40,21 +41,25 @@ def get_db_connection():
 
 # Pydantic models for request/response
 class User(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    
     id: Optional[int] = None
     username: str
     email: str
-    created_at: Optional[str] = None
+    created_at: Optional[datetime] = None
 
 class UserCreate(BaseModel):
     username: str
     email: str
 
 class Post(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+    
     id: Optional[int] = None
     user_id: int
     title: str
     content: str
-    created_at: Optional[str] = None
+    created_at: Optional[datetime] = None
 
 class PostCreate(BaseModel):
     user_id: int
