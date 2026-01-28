@@ -1,0 +1,15 @@
+services:
+  streamlit:
+    build: .
+    container_name: streamlit-app
+    ports:
+      - "8501:8501"
+    env_file:
+      - .env
+    networks:
+      - mysql_mysql-network
+    restart: unless-stopped
+
+networks:
+  mysql_mysql-network:
+    external: true
