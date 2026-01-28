@@ -2,6 +2,7 @@ import streamlit as st
 import pymysql
 import pandas as pd
 import os
+from datetime import datetime
 
 # Page configuration
 st.set_page_config(
@@ -26,9 +27,8 @@ if missing_vars:
     st.info("Please create a .env file with these variables. See .env.example for template.")
     st.stop()
 
-@st.cache_resource
 def get_db_connection():
-    """Create and cache database connection"""
+    """Create a fresh database connection"""
     try:
         connection = pymysql.connect(**DB_CONFIG)
         return connection
@@ -46,6 +46,8 @@ def fetch_users():
     except Exception as e:
         st.error(f"Error fetching users: {str(e)}")
         return pd.DataFrame()
+    finally:
+        conn.close()
 
 def fetch_posts():
     """Fetch all posts with user information"""
@@ -67,18 +69,30 @@ def fetch_posts():
     except Exception as e:
         st.error(f"Error fetching posts: {str(e)}")
         return pd.DataFrame()
+    finally:
+        conn.close()
 
 # Main App
 st.title("MySQL Data Viewer")
 st.markdown("**Simple Streamlit app connected to MySQL via Docker network**")
 
-# Connection status
-try:
-    conn = get_db_connection()
-    st.success(f"Connected to MySQL at `{DB_CONFIG['host']}:{DB_CONFIG['port']}`")
-except:
-    st.error("Cannot connect to MySQL")
-    st.stop()
+# Connection status and refresh button
+col1, col2 = st.columns([3, 1])
+with col1:
+    try:
+        conn = get_db_connection()
+        conn.close()
+        st.success(f"Connected to MySQL at `{DB_CONFIG['host']}:{DB_CONFIG['port']}`")
+    except:
+        st.error("Cannot connect to MySQL")
+        st.stop()
+
+with col2:
+    if st.button("Refresh Data", use_container_width=True):
+        st.rerun()
+
+# Display last refresh time
+st.caption(f"Last refreshed: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
 
 # Tabs for different views
 tab1, tab2 = st.tabs(["Users", "Posts"])
