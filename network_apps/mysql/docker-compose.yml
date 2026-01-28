@@ -1,5 +1,3 @@
-version: '3.8'
-
 services:
   mysql:
     build: .
@@ -11,8 +9,6 @@ services:
     volumes:
       # Persist MySQL data
       - mysql-data:/var/lib/mysql
-      # Mount initialization script (already in Dockerfile, but can be overridden)
-      - ./init.sql:/docker-entrypoint-initdb.d/init.sql
     networks:
       - mysql-network
     restart: unless-stopped
