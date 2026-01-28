@@ -45,13 +45,13 @@ CMD [ "python", "app.py" ]
 1. Build the Docker image:
 
    ```bash
-   docker build -t flask-app .
+   docker build -t flask-app-image .
    ```
 
 2. Run the container:
 
    ```bash
-   docker run -p 5000:5000 flask-app
+   docker run -p 5000:5000 --name flask-container flask-app-image
    ```
 
 3. Open your browser and visit: `http://localhost:5000`
