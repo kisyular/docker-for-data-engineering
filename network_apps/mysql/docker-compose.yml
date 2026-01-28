@@ -10,6 +10,7 @@ services:
       # Persist MySQL data
       - mysql-data:/var/lib/mysql
     networks:
+    # it will create a network named mysql_mysql-network, (projectname_networkname)
       - mysql-network
     restart: unless-stopped
     healthcheck:
