@@ -239,7 +239,7 @@ docker run -d \
   -e MYSQL_DATABASE=mydatabase \
   -e MYSQL_USER=myuser \
   -e MYSQL_PASSWORD=userpassword \
-  -p 3307:3307 \
+  -p 3307:3306 \
   -v mysql-data:/var/lib/mysql \
   mysql-custom
 ```
@@ -252,7 +252,7 @@ docker compose ps
 
 # Output should show:
 # NAME       COMMAND                  SERVICE   STATUS    PORTS
-# mysql-db   "docker-entrypoint.s…"   mysql     running   0.0.0.0:3307->3307/tcp
+# mysql_db   "docker-entrypoint.s…"   mysql     running   0.0.0.0:3307->3306/tcp
 
 # Check logs
 docker compose logs
@@ -269,7 +269,7 @@ docker compose logs
 ```dockerfile
 FROM mysql:8.0
 COPY init.sql /docker-entrypoint-initdb.d/
-EXPOSE 3307
+EXPOSE 3306
 ```
 
 **What it does:**
@@ -278,7 +278,7 @@ EXPOSE 3307
 2. **COPY init.sql** - Copies initialization script to special directory
    - Scripts in `/docker-entrypoint-initdb.d/` run automatically on first startup
    - Runs in alphabetical order if multiple files exist
-3. **EXPOSE 3307** - Documents that MySQL listens on port 3307
+3. **EXPOSE 3306** - Documents that MySQL listens internally on port 3306
 
 ### docker-compose.yml
 
@@ -292,7 +292,7 @@ services:
     env_file:
       - .env                      # Load environment variables from .env
     ports:
-      - "3307:3307"              # Map host port 3307 to container port 3307
+      - "3307:3306"              # Map host port 3307 to container port 3306
     volumes:
       - mysql-data:/var/lib/mysql # Persist database data
     networks:
@@ -373,7 +373,7 @@ Prevents committing sensitive files to git.
 mysql -h 127.0.0.1 -P 3307 -u root -p
 
 # Or using Docker exec
-docker exec -it mysql-db mysql -u root -p
+docker exec -it mysql_db mysql -u root -p
 ```
 
 **Using MySQL Workbench or any GUI:**
@@ -718,7 +718,7 @@ docker compose logs
    
    # Kill it or change port in docker-compose.yml
    ports:
-     - "3307:3307"
+     - "3308:3306"
    ```
 
 2. **Missing environment variables**
@@ -765,7 +765,7 @@ docker compose up -d    # Recreates with fresh database
 
 ```bash
 # Connect to MySQL
-docker exec -it mysql-db mysql -u root -p
+docker exec -it mysql_db mysql -u root -p
 
 # Inside MySQL:
 USE mydatabase;
@@ -854,7 +854,7 @@ networks:
 ```bash
 #!/bin/bash
 DATE=$(date +%Y%m%d_%H%M%S)
-docker exec mysql-db mysqldump -u root -p$MYSQL_ROOT_PASSWORD mydatabase > backup_$DATE.sql
+docker exec mysql_db mysqldump -u root -p$MYSQL_ROOT_PASSWORD mydatabase > backup_$DATE.sql
 ```
 
 **Schedule with cron:**
@@ -869,8 +869,8 @@ docker exec mysql-db mysqldump -u root -p$MYSQL_ROOT_PASSWORD mydatabase > backu
 ## Useful Commands
 
 ```bash
-# Start
-docker compose up -d
+# Start (or rebuild after changes)
+docker compose up -d --build
 
 # Stop
 docker compose down
@@ -885,16 +885,16 @@ docker compose restart
 docker compose logs -f
 
 # Execute MySQL commands
-docker exec -it mysql-db mysql -u root -p
+docker exec -it mysql_db mysql -u root -p
 
 # Import SQL file
-docker exec -i mysql-db mysql -u root -p < myfile.sql
+docker exec -i mysql_db mysql -u root -p < myfile.sql
 
 # Export database
-docker exec mysql-db mysqldump -u root -p mydatabase > backup.sql
+docker exec mysql_db mysqldump -u root -p mydatabase > backup.sql
 
 # Check health status
-docker inspect mysql-db | grep -A 10 Health
+docker inspect mysql_db | grep -A 10 Health
 ```
 
 ---
