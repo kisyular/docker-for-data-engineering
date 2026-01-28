@@ -97,6 +97,101 @@ DB_NAME=mydatabase
 
 ---
 
+## What Happens When You Run Commands
+
+### `docker compose up -d --build`
+
+**Step-by-step execution:**
+
+1. **Build Phase:**
+   - Reads docker-compose.yml
+   - Builds mysql image from `./mysql/Dockerfile`
+   - Builds fastapi image from `./fast_api/Dockerfile`
+   - Builds streamlit image from `./streamlit/Dockerfile`
+   - Caches layers for faster subsequent builds
+
+2. **Network Creation:**
+   - Creates `app-network` (bridge driver)
+   - Assigns IP address range for container communication
+
+3. **Volume Creation:**
+   - Creates `mysql-data` volume if it doesn't exist
+   - Mounts to MySQL container at `/var/lib/mysql`
+
+4. **MySQL Container Start:**
+   - Starts `mysql-db` container
+   - Loads environment variables from `.env`
+   - **First time only:** Executes `init.sql` from `/docker-entrypoint-initdb.d/`
+     - Creates `users` and `posts` tables
+     - Inserts sample data
+   - **Subsequent times:** Uses existing data from volume
+   - Health check runs every 10s: `mysqladmin ping`
+   - Status changes: starting → healthy (takes ~20s)
+
+5. **FastAPI Container Start:**
+   - Waits for MySQL `condition: service_healthy`
+   - Only starts when MySQL health check passes
+   - Loads environment variables from `.env`
+   - Connects to `mysql-db:3306` via `app-network`
+   - Starts uvicorn server on port 8000
+   - Swagger UI becomes available
+
+6. **Streamlit Container Start:**
+   - Waits for MySQL `condition: service_healthy`
+   - Only starts when MySQL health check passes
+   - Loads environment variables from `.env`
+   - Connects to `mysql-db:3306` via `app-network`
+   - Starts streamlit server on port 8501
+   - Web UI becomes available
+
+7. **Detached Mode (`-d`):**
+   - All containers run in background
+   - Terminal returns immediately
+   - Containers continue running
+
+**Result:** All three services running and connected via `app-network`
+
+### `docker compose down`
+
+**Step-by-step execution:**
+
+1. **Stop Containers (Graceful Shutdown):**
+   - Sends SIGTERM to each container
+   - Containers have 10 seconds to shut down gracefully
+   - FastAPI: Closes active connections, stops uvicorn
+   - Streamlit: Stops streamlit server
+   - MySQL: Flushes data to disk, closes connections
+
+2. **Remove Containers:**
+   - Deletes container instances
+   - Container IDs are freed
+   - Running processes terminated
+
+3. **Remove Network:**
+   - Disconnects all containers from `app-network`
+   - Deletes the network
+   - IP addresses released
+
+4. **What's NOT Removed:**
+   - Images (still cached for faster restart)
+   - Volume `mysql-data` (your database data is safe!)
+   - Built images remain for next `up` command
+
+**Result:** Clean shutdown, data persists in volume
+
+### `docker compose down -v`
+
+**Additional step:**
+
+1. **Remove Volumes:**
+   - Deletes `mysql-data` volume
+   - **ALL DATABASE DATA IS LOST**
+   - Next `up` will run `init.sql` again
+
+**Use this when:** You want to completely reset the database
+
+---
+
 ## Common Commands
 
 ```bash
