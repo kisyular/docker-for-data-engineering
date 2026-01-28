@@ -38,7 +38,7 @@ CMD [ "python", "app.py" ]
 2. Run the container:
 
    ```bash
-   docker run hello-docker
+   docker run --name hello-docker-container hello-docker
    ```
 
 You should see the output: `Hello from docker!`
