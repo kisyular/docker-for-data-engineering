@@ -671,7 +671,7 @@ docker run hello-world
 
 ### Verify Installation
 
-Run these commands to confirm everything works:
+Run these commands to confirm everything works: You should be able to run these commands on your terminal or command prompt.
 
 ```bash
 # Check Docker version
