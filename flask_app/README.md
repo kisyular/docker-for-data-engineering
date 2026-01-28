@@ -18,7 +18,7 @@ This project demonstrates how to containerize a Flask web application with depen
 | ----- | -------- |
 | `/` | "Hello, Dockerized Flask!" |
 | `/about` | "This is a simple Flask app running inside a Docker container." |
-| `/contact` | "Contact us at contact@example.com" |
+| `/contact` | "Contact us at <contact@example.com>" |
 
 ## Understanding the Dockerfile
 

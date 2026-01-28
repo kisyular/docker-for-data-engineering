@@ -10,11 +10,9 @@ A production-ready MySQL 8.0 database running in Docker with proper security pra
 
 **When setting up ANY database in Docker (MySQL, PostgreSQL, MongoDB, etc.), you always follow the same pattern:**
 
-```
 1. Create a docker-compose.yml file    ← Configuration
 2. Create a .env file                  ← Secrets (passwords)
 3. Run: docker compose up -d           ← Start the database
-```
 
 **That's it!** This pattern works for every database system.
 
@@ -60,16 +58,19 @@ Then just run: `docker compose up -d`
 ### The Three Essential Files
 
 **1. docker-compose.yml** (commit this)
+
 - Defines your database configuration
 - Ports, volumes, networks
 - Everyone on your team uses this
 
 **2. .env** (DON'T commit this)
+
 - Contains your passwords and secrets
 - Specific to your machine
 - Add to .gitignore
 
 **3. .env.example** (commit this)
+
 - Template showing what variables are needed
 - Team members copy this to .env
 - Contains placeholder values like "changeme"
@@ -93,6 +94,7 @@ Done! Your database is now running and accessible.
 ---
 
 ## Table of Contents
+
 - [How Database Setup Works in Docker](#how-database-setup-works-in-docker)
 - [What This Project Does](#what-this-project-does)
 - [Project Structure](#project-structure)
@@ -110,6 +112,7 @@ Done! Your database is now running and accessible.
 ## What This Project Does
 
 This project creates a containerized MySQL database with:
+
 - Secure credential management using `.env` files
 - Automatic database initialization with sample data
 - Persistent data storage (data survives container restarts)
@@ -121,7 +124,7 @@ This project creates a containerized MySQL database with:
 
 ## Project Structure
 
-```
+```files
 mysql/
 ├── Dockerfile              # Instructions to build the MySQL image
 ├── docker-compose.yml      # Orchestrates the MySQL container
@@ -145,6 +148,7 @@ mysql/
 ## Quick Start
 
 **1. Set up environment variables:**
+
 ```bash
 # Copy the example file
 cp .env.example .env
@@ -154,16 +158,19 @@ nano .env  # or use your preferred editor
 ```
 
 **2. Start the MySQL container:**
+
 ```bash
 docker compose up -d
 ```
 
 **3. Verify it's running:**
+
 ```bash
 docker compose ps
 ```
 
 **4. Connect to MySQL:**
+
 ```bash
 docker exec -it mysql-db mysql -u root -p
 # Enter the password from your .env file
@@ -180,11 +187,13 @@ That's it! Your MySQL database is now running.
 The `.env` file contains sensitive information and should NEVER be committed to git.
 
 **Create your `.env` file:**
+
 ```bash
 cp .env.example .env
 ```
 
 **Edit the values in `.env`:**
+
 ```bash
 # .env
 MYSQL_ROOT_PASSWORD=your_super_secure_root_password
@@ -196,7 +205,7 @@ MYSQL_PASSWORD=your_secure_user_password
 **Environment Variables Explained:**
 
 | Variable | Description | Required |
-|----------|-------------|----------|
+| ---------- | ------------- | ---------- |
 | `MYSQL_ROOT_PASSWORD` | Password for the MySQL root user | Yes |
 | `MYSQL_DATABASE` | Database name to create on first startup | Yes |
 | `MYSQL_USER` | Non-root user to create | Optional |
@@ -205,6 +214,7 @@ MYSQL_PASSWORD=your_secure_user_password
 ### Step 2: Build and Start
 
 **Using Docker Compose (Recommended):**
+
 ```bash
 # Start in detached mode
 docker compose up -d
@@ -217,6 +227,7 @@ docker compose ps
 ```
 
 **Using Docker directly (Alternative):**
+
 ```bash
 # Build the image
 docker build -t mysql-custom .
@@ -262,6 +273,7 @@ EXPOSE 3307
 ```
 
 **What it does:**
+
 1. **FROM mysql:8.0** - Uses official MySQL 8.0 image as base
 2. **COPY init.sql** - Copies initialization script to special directory
    - Scripts in `/docker-entrypoint-initdb.d/` run automatically on first startup
@@ -314,29 +326,34 @@ INSERT INTO users VALUES (...)
 ```
 
 **Important Notes:**
+
 - Only runs on **first startup** when database is empty
 - If you change init.sql, you must delete the volume:
+
   ```bash
   docker compose down -v  # Deletes volume
   docker compose up -d    # Recreates with new init.sql
   ```
+
 - You can add multiple `.sql` files - they run in alphabetical order
 
 ### .env vs .env.example
 
 **`.env`** (NOT committed):
+
 - Contains your actual secrets
 - Used by Docker Compose
 - Never commit to git!
 
 **`.env.example`** (committed):
+
 - Template for team members
 - Shows what variables are needed
 - Uses placeholder values like "changeme"
 
 ### .gitignore
 
-```
+```file
 .env
 *.log
 ```
@@ -350,6 +367,7 @@ Prevents committing sensitive files to git.
 ### From Host Machine
 
 **Using MySQL CLI:**
+
 ```bash
 # If you have MySQL client installed on host
 mysql -h 127.0.0.1 -P 3307 -u root -p
@@ -359,6 +377,7 @@ docker exec -it mysql-db mysql -u root -p
 ```
 
 **Using MySQL Workbench or any GUI:**
+
 - **Host:** `localhost` or `127.0.0.1`
 - **Port:** `3307`
 - **Username:** `root` or your `MYSQL_USER`
@@ -370,6 +389,7 @@ docker exec -it mysql-db mysql -u root -p
 Containers on the same network can connect using the service name:
 
 **docker-compose.yml:**
+
 ```yaml
 services:
   mysql:
@@ -386,13 +406,15 @@ services:
 ```
 
 **Connection string in your app:**
-```
+
+```string
 mysql://myuser:mypassword@mysql:3307/mydatabase
 ```
 
 ### Connection Examples
 
 **Python (pymysql):**
+
 ```python
 import pymysql
 
@@ -406,6 +428,7 @@ connection = pymysql.connect(
 ```
 
 **Node.js (mysql2):**
+
 ```javascript
 const mysql = require('mysql2');
 
@@ -419,6 +442,7 @@ const connection = mysql.createConnection({
 ```
 
 **PHP:**
+
 ```php
 $conn = new mysqli("localhost", "myuser", "mypassword", "mydatabase");
 ```
@@ -434,6 +458,7 @@ $conn = new mysqli("localhost", "myuser", "mypassword", "mydatabase");
    - Share `.env.example` instead
 
 2. **Use strong passwords**
+
    ```bash
    # Generate random password
    openssl rand -base64 32
@@ -443,6 +468,7 @@ $conn = new mysqli("localhost", "myuser", "mypassword", "mydatabase");
    - Use `MYSQL_USER` instead of root in your applications
 
 4. **Limit port exposure**
+
    ```yaml
    ports:
      - "127.0.0.1:3307:3307"  # Only localhost, not 0.0.0.0
@@ -451,6 +477,7 @@ $conn = new mysqli("localhost", "myuser", "mypassword", "mydatabase");
 ### Data Persistence
 
 **The volume `mysql-data` persists data:**
+
 ```bash
 # List volumes
 docker volume ls
@@ -474,6 +501,7 @@ docker run --rm \
 ### Performance
 
 1. **Allocate enough memory**
+
    ```yaml
    deploy:
      resources:
@@ -482,6 +510,7 @@ docker run --rm \
    ```
 
 2. **Monitor resource usage**
+
    ```bash
    docker stats mysql-db
    ```
@@ -493,6 +522,7 @@ docker run --rm \
 ### Container Won't Start
 
 **Check logs:**
+
 ```bash
 docker compose logs
 ```
@@ -500,6 +530,7 @@ docker compose logs
 **Common issues:**
 
 1. **Port 3307 already in use**
+
    ```bash
    # Find what's using port 3307
    lsof -i :3307
@@ -514,6 +545,7 @@ docker compose logs
    - Check all required variables are set
 
 3. **Permission errors**
+
    ```bash
    # Fix volume permissions
    docker compose down
@@ -524,6 +556,7 @@ docker compose logs
 ### Can't Connect to MySQL
 
 1. **Container not running**
+
    ```bash
    docker compose ps
    docker compose up -d
@@ -566,6 +599,7 @@ SELECT * FROM users;
 ### Custom MySQL Configuration
 
 **Create `my.cnf`:**
+
 ```ini
 [mysqld]
 max_connections=200
@@ -573,6 +607,7 @@ innodb_buffer_pool_size=1G
 ```
 
 **Mount in docker-compose.yml:**
+
 ```yaml
 volumes:
   - ./my.cnf:/etc/mysql/conf.d/custom.cnf
@@ -581,6 +616,7 @@ volumes:
 ### Multiple Databases
 
 **In init.sql:**
+
 ```sql
 CREATE DATABASE IF NOT EXISTS database1;
 CREATE DATABASE IF NOT EXISTS database2;
@@ -595,6 +631,7 @@ CREATE TABLE ...
 ### Connecting Multiple Services
 
 **Full stack example:**
+
 ```yaml
 version: '3.8'
 
@@ -632,6 +669,7 @@ networks:
 ### Backup Automation
 
 **Create `backup.sh`:**
+
 ```bash
 #!/bin/bash
 DATE=$(date +%Y%m%d_%H%M%S)
@@ -639,6 +677,7 @@ docker exec mysql-db mysqldump -u root -p$MYSQL_ROOT_PASSWORD mydatabase > backu
 ```
 
 **Schedule with cron:**
+
 ```bash
 # Run daily at 2 AM
 0 2 * * * /path/to/backup.sh
@@ -682,6 +721,7 @@ docker inspect mysql-db | grep -A 10 Health
 ## Summary
 
 This MySQL setup provides:
+
 - Secure credential management with `.env` files
 - Persistent data storage with Docker volumes
 - Automatic initialization with custom SQL scripts
@@ -690,6 +730,7 @@ This MySQL setup provides:
 - Network isolation for security
 
 **Next Steps:**
+
 1. Copy `.env.example` to `.env` and set your passwords
 2. Customize `init.sql` for your schema
 3. Run `docker compose up -d`

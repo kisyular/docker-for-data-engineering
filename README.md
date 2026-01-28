@@ -1,6 +1,7 @@
 # DOCKER
 
 ## Table of Contents
+
 - [DOCKER](#docker)
   - [Table of Contents](#table-of-contents)
   - [WHAT IS DOCKER?](#what-is-docker)
@@ -251,6 +252,7 @@ Developer's Machine [OK]  →  Testing Server [FAIL]  →  Production Server [FA
 ```
 
 This happened because:
+
 - Different operating systems
 - Different software versions
 - Different configurations
@@ -259,6 +261,7 @@ This happened because:
 ### How Docker Solves It
 
 Docker packages your application with **everything it needs** to run:
+
 - Code
 - Runtime (Node.js, Python, Java, etc.)
 - System tools
@@ -431,12 +434,14 @@ Understanding the difference is crucial:
 ### When to Use What?
 
 **Use Virtual Machines when:**
+
 - You need complete OS isolation
 - Running different OS types (Windows + Linux)
 - Maximum security isolation is critical
 - Legacy applications with specific OS requirements
 
 **Use Docker when:**
+
 - You need lightweight, fast deployment
 - Running microservices
 - CI/CD pipelines
@@ -493,6 +498,7 @@ docker build -t myapp .
 ### 2. **Docker Daemon (dockerd)**
 
 The background service that does the heavy lifting:
+
 - Listens for Docker API requests
 - Manages Docker objects (images, containers, networks, volumes)
 - Communicates with other daemons
@@ -520,6 +526,7 @@ Read-only templates with instructions for creating containers:
 ```
 
 **Key Concepts:**
+
 - Images are built from `Dockerfile`
 - Images are **immutable** (don't change)
 - Images are made of **layers** (more on this later)
@@ -747,17 +754,20 @@ docker stats    # Container resource usage
 The most important command! Creates and starts a container from an image.
 
 **Basic syntax:**
+
 ```bash
 docker run [OPTIONS] IMAGE [COMMAND]
 ```
 
 **Simple example:**
+
 ```bash
 # Run nginx web server
 docker run nginx
 ```
 
 **Common options:**
+
 ```bash
 # Run in detached mode (background)
 docker run -d nginx
@@ -832,6 +842,7 @@ docker ps --format "table {{.ID}}\t{{.Names}}\t{{.Status}}"
 ```
 
 **Example output:**
+
 ```
 CONTAINER ID   IMAGE     COMMAND                  CREATED        STATUS        PORTS                  NAMES
 abc123def456   nginx     "/docker-entrypoint.…"   2 hours ago    Up 2 hours    0.0.0.0:8080->80/tcp   web
@@ -912,6 +923,7 @@ docker exec -e VAR=value container_name env
 ```
 
 **Practical examples:**
+
 ```bash
 # Access MySQL CLI
 docker exec -it mysql-db mysql -uroot -p
@@ -959,6 +971,7 @@ docker stats --format "table {{.Container}}\t{{.CPUPerc}}\t{{.MemUsage}}"
 ```
 
 **Example output:**
+
 ```
 CONTAINER ID   NAME      CPU %     MEM USAGE / LIMIT     MEM %     NET I/O           BLOCK I/O
 abc123def456   web       0.01%     5.5MiB / 7.775GiB     0.07%     1.2kB / 0B        0B / 0B
@@ -1223,6 +1236,7 @@ RUN pip install -r requirements.txt
 ```
 
 Without `WORKDIR`, you'd have to specify paths everywhere:
+
 ```dockerfile
 # Without WORKDIR (verbose)
 COPY . /app
@@ -1258,6 +1272,7 @@ COPY *.py /app/
 #### 4. `ADD` - Copy Files (with extras)
 
 Similar to `COPY` but with additional features:
+
 - Can extract tar files
 - Can download from URLs
 
@@ -1299,6 +1314,7 @@ RUN pip install flask redis celery
 ```
 
 **Why combine commands?**
+
 ```dockerfile
 # Bad: Creates 3 layers, larger image
 RUN apt-get update
@@ -1327,6 +1343,7 @@ CMD ["node", "server.js", "--port", "3000"]
 ```
 
 **Can be overridden:**
+
 ```bash
 # Uses CMD from Dockerfile
 docker run myapp
@@ -1405,6 +1422,7 @@ RUN echo "Building version $VERSION on $BUILD_DATE"
 ```
 
 **ARG vs ENV:**
+
 ```dockerfile
 ARG BUILD_TIME_VAR=hello      # Only during build
 ENV RUNTIME_VAR=world         # During build AND runtime
@@ -1430,6 +1448,7 @@ EXPOSE 53/udp
 ```
 
 **Note:** `EXPOSE` doesn't actually publish the port. You still need `-p`:
+
 ```bash
 docker run -p 8080:8080 myapp
 ```
@@ -1511,6 +1530,7 @@ CMD ["flask", "run", "--host=0.0.0.0"]
 ```
 
 **Build and run:**
+
 ```bash
 docker build -t flask-app .
 docker run -d -p 5000:5000 flask-app
@@ -1589,6 +1609,7 @@ CMD ["./main"]
 ```
 
 **Result:**
+
 ```
 Builder stage: ~800 MB (not in final image)
 Final image: ~15 MB (tiny!)
@@ -1640,6 +1661,7 @@ COPY . .                          # Copy code last
 ```
 
 **Build process:**
+
 ```
 Step 1: FROM python:3.11          [CACHED]
 Step 2: COPY requirements.txt     [CACHED] (file unchanged)
@@ -1670,6 +1692,7 @@ __pycache__
 ```
 
 Benefits:
+
 - Faster builds (less to copy)
 - Smaller context
 - More secure (excludes sensitive files)
@@ -1719,6 +1742,7 @@ Images are built from **layers**, stacked on top of each other:
 ```
 
 **Key benefits:**
+
 - **Reusability**: Layers are shared between images
 - **Efficiency**: Only changed layers need downloading
 - **Speed**: Cached layers speed up builds
@@ -1775,6 +1799,7 @@ CMD ["python3", "/app/app.py"]   # Layer 5: 0B (metadata only)
 ```
 
 **Build output shows layers:**
+
 ```
 Step 1/5 : FROM ubuntu:22.04
  ---> e4c58958181a
@@ -2140,6 +2165,7 @@ docker run -d -p 127.0.0.1:8080:80 nginx
 ```
 
 **Port mapping diagram:**
+
 ```
 ┌──────────────────┐
 │   Host Machine   │
@@ -2503,11 +2529,13 @@ Volumes provide **persistent storage** for containers. Container file systems ar
 ### Why Volumes?
 
 **Without volumes:**
+
 ```
 Container created → Data written → Container removed → Data LOST!
 ```
 
 **With volumes:**
+
 ```
 Container created → Data written to volume → Container removed → Data PERSISTS!
 ```
@@ -2634,6 +2662,7 @@ docker run -d \
 ```
 
 **Bind mount diagram:**
+
 ```
 Host Machine                Container
 ┌─────────────────┐        ┌─────────────────┐
@@ -3045,6 +3074,7 @@ Docker Compose is a tool for defining and running **multi-container** applicatio
 ### Why Docker Compose?
 
 **Without Compose:**
+
 ```bash
 # Create network
 docker network create myapp-network
@@ -3081,6 +3111,7 @@ docker run -d \
 ```
 
 **With Compose:**
+
 ```bash
 docker compose up
 ```
@@ -3106,6 +3137,7 @@ volumes:         # Define volumes (optional)
 ### Basic Example
 
 **docker-compose.yml:**
+
 ```yaml
 version: '3.8'
 
@@ -3119,6 +3151,7 @@ services:
 ```
 
 **Commands:**
+
 ```bash
 # Start services
 docker compose up
@@ -3188,6 +3221,7 @@ services:
 ```
 
 **.env file:**
+
 ```
 DB_HOST=db
 DB_PORT=5432
@@ -3286,6 +3320,7 @@ services:
 **Note:** `depends_on` waits for container to start, not for service to be ready!
 
 For proper health checks:
+
 ```yaml
 services:
   web:
@@ -3306,6 +3341,7 @@ services:
 ### Complete Example: Full Stack App
 
 **docker-compose.yml:**
+
 ```yaml
 version: '3.8'
 
@@ -3471,6 +3507,7 @@ docker compose pull
 Create different configurations for dev/prod:
 
 **docker-compose.yml** (base):
+
 ```yaml
 version: '3.8'
 services:
@@ -3481,6 +3518,7 @@ services:
 ```
 
 **docker-compose.override.yml** (auto-loaded in dev):
+
 ```yaml
 version: '3.8'
 services:
@@ -3492,6 +3530,7 @@ services:
 ```
 
 **docker-compose.prod.yml** (production):
+
 ```yaml
 version: '3.8'
 services:
@@ -3502,6 +3541,7 @@ services:
 ```
 
 **Usage:**
+
 ```bash
 # Development (uses override automatically)
 docker compose up
@@ -3513,6 +3553,7 @@ docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d
 ### Best Practices
 
 1. **Use specific image versions**
+
 ```yaml
 # Bad
 image: nginx
@@ -3521,7 +3562,8 @@ image: nginx
 image: nginx:1.25.3
 ```
 
-2. **Use health checks**
+1. **Use health checks**
+
 ```yaml
 healthcheck:
   test: ["CMD", "curl", "-f", "http://localhost/health"]
@@ -3530,12 +3572,14 @@ healthcheck:
   retries: 3
 ```
 
-3. **Use restart policies**
+1. **Use restart policies**
+
 ```yaml
 restart: unless-stopped  # or always, on-failure, no
 ```
 
-4. **Resource limits**
+1. **Resource limits**
+
 ```yaml
 deploy:
   resources:
@@ -3622,6 +3666,7 @@ docker run -d --name web --network mynetwork nginx
 ```
 
 **Diagram:**
+
 ```
 ┌─────────────────────────────────────────┐
 │      Custom Bridge Network (mynetwork)  │
@@ -3729,6 +3774,7 @@ docker run -d \
 ```
 
 **Security diagram:**
+
 ```
 Frontend Network
 ┌─────────────────────────┐
@@ -3765,6 +3811,7 @@ docker run -d --network host nginx
 ```
 
 **Limitations:**
+
 - Only works on Linux
 - Can't run multiple containers on same port
 - Less isolation
