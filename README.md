@@ -28,6 +28,8 @@
     - [7. **Docker Networks**](#7-docker-networks)
   - [DOCKER INSTALLATION](#docker-installation)
     - [macOS Installation](#macos-installation)
+      - [Method 1: Docker Desktop (Recommended)](#method-1-docker-desktop-recommended)
+      - [Method 2: Homebrew](#method-2-homebrew)
     - [Linux Installation (Ubuntu/Debian)](#linux-installation-ubuntudebian)
     - [Windows Installation](#windows-installation)
     - [Verify Installation](#verify-installation)
@@ -90,7 +92,7 @@
       - [4. Use .dockerignore](#4-use-dockerignore)
     - [Image Commands Deep Dive](#image-commands-deep-dive)
       - [Pulling Images](#pulling-images)
-      - [Building Images](#building-images-1)
+      - [Building Images In Detail](#building-images-in-detail)
       - [Tagging Images](#tagging-images)
       - [Pushing Images](#pushing-images)
       - [Saving and Loading Images](#saving-and-loading-images)
@@ -122,7 +124,7 @@
       - [Network Modes](#network-modes)
     - [Health Checks](#health-checks)
     - [Container Resource Limits](#container-resource-limits)
-    - [Practical Examples](#practical-examples-1)
+    - [Practical Examples in Containers](#practical-examples-in-containers)
       - [Example 1: Development Environment](#example-1-development-environment)
       - [Example 2: Debugging Container](#example-2-debugging-container)
   - [DOCKER VOLUMES](#docker-volumes)
@@ -136,7 +138,7 @@
     - [tmpfs Mounts (Linux Only)](#tmpfs-mounts-linux-only)
     - [Volume Commands](#volume-commands)
     - [Volumes vs Bind Mounts](#volumes-vs-bind-mounts)
-    - [Practical Examples](#practical-examples-2)
+    - [Practical Examples in Data Persistence](#practical-examples-in-data-persistence)
       - [Example 1: Database with Persistent Data](#example-1-database-with-persistent-data)
       - [Example 2: Development with Live Reload](#example-2-development-with-live-reload)
       - [Example 3: Sharing Volumes Between Containers](#example-3-sharing-volumes-between-containers)
@@ -150,7 +152,7 @@
     - [Protocol Specification](#protocol-specification)
     - [Port Commands](#port-commands)
     - [EXPOSE in Dockerfile](#expose-in-dockerfile)
-    - [Practical Examples](#practical-examples-3)
+    - [Practical Examples in Port Mapping](#practical-examples-in-port-mapping)
       - [Example 1: Web Server](#example-1-web-server)
       - [Example 2: Multiple Web Servers](#example-2-multiple-web-servers)
       - [Example 3: Database](#example-3-database)
@@ -162,7 +164,7 @@
     - [Docker Compose File Structure](#docker-compose-file-structure)
     - [Basic Example](#basic-example)
     - [Building Custom Images](#building-custom-images)
-    - [Environment Variables](#environment-variables-1)
+    - [Environment Variables Setting](#environment-variables-setting)
     - [Volumes in Compose](#volumes-in-compose)
     - [Networks in Compose](#networks-in-compose)
     - [Depends On](#depends-on)
@@ -175,7 +177,7 @@
     - [Default Bridge Network](#default-bridge-network)
     - [Custom Bridge Networks](#custom-bridge-networks)
     - [Network Commands](#network-commands)
-    - [Container Communication](#container-communication-1)
+    - [Container Communication in Networks](#container-communication-in-networks)
       - [Same Network](#same-network)
       - [Multiple Networks](#multiple-networks)
     - [Host Network](#host-network)
@@ -183,7 +185,7 @@
     - [Network Aliases](#network-aliases)
     - [DNS Resolution](#dns-resolution)
     - [Network Inspection](#network-inspection)
-    - [Practical Examples](#practical-examples-4)
+    - [Practical Examples in Networking](#practical-examples-in-networking)
       - [Example 1: Three-Tier Application](#example-1-three-tier-application)
       - [Example 2: Microservices](#example-2-microservices)
       - [Example 3: Docker Compose with Networks](#example-3-docker-compose-with-networks)
@@ -216,7 +218,7 @@
     - [3. Performance Best Practices](#3-performance-best-practices)
       - [Use Alpine Images](#use-alpine-images)
       - [Leverage Build Cache](#leverage-build-cache)
-      - [Use .dockerignore](#use-dockerignore-1)
+      - [Use .dockerignore to Exclude Unnecessary Files](#use-dockerignore-to-exclude-unnecessary-files)
       - [Clean Up in Same Layer](#clean-up-in-same-layer)
     - [4. Container Best Practices](#4-container-best-practices)
       - [One Process Per Container](#one-process-per-container)
@@ -247,7 +249,7 @@
 
 Before Docker, developers often faced the infamous **"It works on my machine"** problem:
 
-```
+```string
 Developer's Machine [OK]  →  Testing Server [FAIL]  →  Production Server [FAIL]
 ```
 
@@ -268,7 +270,7 @@ Docker packages your application with **everything it needs** to run:
 - Libraries
 - Settings
 
-```
+```file
 ┌─────────────────────────────────────┐
 │         Docker Container            │
 │  ┌───────────────────────────────┐  │
@@ -304,7 +306,7 @@ Colleague's PC    [OK]
 
 Each container runs in isolation - no conflicts!
 
-```
+```string
 ┌──────────────┐  ┌──────────────┐  ┌──────────────┐
 │  Python 3.8  │  │  Python 3.11 │  │   Node.js    │
 │  Container   │  │  Container   │  │  Container   │
@@ -332,7 +334,7 @@ Time: Seconds
 
 Docker containers share the host OS kernel, making them lightweight:
 
-```
+```string
 Virtual Machines        vs        Docker Containers
 ┌─────────────────┐              ┌─────────────────┐
 │   App A         │              │   App A         │
@@ -382,7 +384,7 @@ Understanding the difference is crucial:
 
 ### Architecture Comparison
 
-```
+```string
 ┌─────────────────────────────────────────────────────────────────┐
 │                    VIRTUAL MACHINES                             │
 ├─────────────────────────────────────────────────────────────────┤
@@ -422,7 +424,7 @@ Understanding the difference is crucial:
 ### Key Differences
 
 | Feature | Virtual Machines | Docker Containers |
-|---------|-----------------|-------------------|
+| --------- | ----------------- | ------------------- |
 | **OS** | Each VM runs a complete OS | Share host OS kernel |
 | **Size** | Gigabytes (GBs) | Megabytes (MBs) |
 | **Startup** | Minutes | Seconds |
@@ -454,7 +456,7 @@ Understanding the difference is crucial:
 
 Docker has several core components that work together:
 
-```
+```string
 ┌───────────────────────────────────────────────────────────┐
 │                    DOCKER ARCHITECTURE                     │
 └───────────────────────────────────────────────────────────┘
@@ -507,7 +509,7 @@ The background service that does the heavy lifting:
 
 Read-only templates with instructions for creating containers:
 
-```
+```string
 ┌─────────────────────────────┐
 │      Docker Image           │
 │  (Blueprint/Template)       │
@@ -542,7 +544,9 @@ docker run -d nginx  # Container 2
 docker run -d nginx  # Container 3
 ```
 
-```
+```string
+                 ┌───────────────┐
+                 │
          nginx Image (Blueprint)
                  │
     ┌────────────┼────────────┐
@@ -572,7 +576,7 @@ docker push username/myapp:v1.0
 
 Persistent data storage:
 
-```
+```string
 ┌──────────────────┐
 │   Container      │
 │   (Temporary)    │ ────┐
@@ -606,7 +610,7 @@ docker run --network mynetwork web
 
 ### macOS Installation
 
-**Method 1: Docker Desktop (Recommended)**
+#### Method 1: Docker Desktop (Recommended)
 
 1. Download Docker Desktop from [docker.com](https://www.docker.com/products/docker-desktop)
 2. Install the `.dmg` file
@@ -620,7 +624,7 @@ docker --version
 docker run hello-world
 ```
 
-**Method 2: Homebrew**
+#### Method 2: Homebrew
 
 ```bash
 # Install Docker
@@ -705,7 +709,7 @@ docker images
 
 **Expected output for `docker run hello-world`:**
 
-```
+```bash
 Unable to find image 'hello-world:latest' locally
 latest: Pulling from library/hello-world
 2db29710123e: Pull complete 
@@ -843,7 +847,7 @@ docker ps --format "table {{.ID}}\t{{.Names}}\t{{.Status}}"
 
 **Example output:**
 
-```
+```bash
 CONTAINER ID   IMAGE     COMMAND                  CREATED        STATUS        PORTS                  NAMES
 abc123def456   nginx     "/docker-entrypoint.…"   2 hours ago    Up 2 hours    0.0.0.0:8080->80/tcp   web
 789ghi012jkl   mysql     "docker-entrypoint.s…"   3 hours ago    Up 3 hours    3306/tcp, 33060/tcp    mysql-db
@@ -972,7 +976,7 @@ docker stats --format "table {{.Container}}\t{{.CPUPerc}}\t{{.MemUsage}}"
 
 **Example output:**
 
-```
+```bash
 CONTAINER ID   NAME      CPU %     MEM USAGE / LIMIT     MEM %     NET I/O           BLOCK I/O
 abc123def456   web       0.01%     5.5MiB / 7.775GiB     0.07%     1.2kB / 0B        0B / 0B
 789ghi012jkl   mysql-db  0.15%     380MiB / 7.775GiB     4.77%     648B / 0B         0B / 4.1kB
@@ -1182,7 +1186,7 @@ A **Dockerfile** is a text file containing instructions to build a Docker image.
 
 ### Basic Structure
 
-```
+```string
 ┌─────────────────────────────┐
 │       Dockerfile            │
 │                             │
@@ -1610,7 +1614,7 @@ CMD ["./main"]
 
 **Result:**
 
-```
+```string
 Builder stage: ~800 MB (not in final image)
 Final image: ~15 MB (tiny!)
 ```
@@ -1662,7 +1666,7 @@ COPY . .                          # Copy code last
 
 **Build process:**
 
-```
+```string
 Step 1: FROM python:3.11          [CACHED]
 Step 2: COPY requirements.txt     [CACHED] (file unchanged)
 Step 3: RUN pip install          [CACHED] (previous step cached)
@@ -1729,7 +1733,7 @@ Docker images are **read-only templates** used to create containers. They contai
 
 Images are built from **layers**, stacked on top of each other:
 
-```
+```string
 ┌─────────────────────────────┐
 │  Your Application Code      │  ← Layer 4 (added by you)
 ├─────────────────────────────┤
@@ -1749,7 +1753,7 @@ Images are built from **layers**, stacked on top of each other:
 
 ### Image Naming Convention
 
-```
+```string
 [registry/][username/]repository[:tag]
 
 Examples:
@@ -1800,7 +1804,7 @@ CMD ["python3", "/app/app.py"]   # Layer 5: 0B (metadata only)
 
 **Build output shows layers:**
 
-```
+```string
 Step 1/5 : FROM ubuntu:22.04
  ---> e4c58958181a
 Step 2/5 : RUN apt-get update
@@ -1874,7 +1878,7 @@ CMD ["/main"]
 
 #### 4. Use .dockerignore
 
-```
+```files
 node_modules/
 .git/
 *.md
@@ -1901,7 +1905,7 @@ docker pull registry.company.com/myapp:latest
 docker pull --all-tags nginx
 ```
 
-#### Building Images
+#### Building Images In Detail
 
 ```bash
 # Build from Dockerfile
@@ -2079,7 +2083,7 @@ Containers are **running instances** of images. They are isolated, lightweight, 
 
 ### Container Lifecycle
 
-```
+```string
      docker run
         │
         ▼
@@ -2105,7 +2109,7 @@ Containers are **running instances** of images. They are isolated, lightweight, 
 
 ### Container vs Image
 
-```
+```string
 ┌──────────────────────┐
 │   Docker Image       │  ← Read-only template
 │   (Class/Blueprint)  │     Immutable
@@ -2166,7 +2170,7 @@ docker run -d -p 127.0.0.1:8080:80 nginx
 
 **Port mapping diagram:**
 
-```
+```string
 ┌──────────────────┐
 │   Host Machine   │
 │                  │
@@ -2474,7 +2478,7 @@ docker run -d \
 docker stats web
 ```
 
-### Practical Examples
+### Practical Examples in Containers
 
 #### Example 1: Development Environment
 
@@ -2530,19 +2534,19 @@ Volumes provide **persistent storage** for containers. Container file systems ar
 
 **Without volumes:**
 
-```
+```string
 Container created → Data written → Container removed → Data LOST!
 ```
 
 **With volumes:**
 
-```
+```string
 Container created → Data written to volume → Container removed → Data PERSISTS!
 ```
 
 ### Types of Storage
 
-```
+```string
 ┌─────────────────────────────────────────────────────────────┐
 │                    Docker Storage Types                      │
 └─────────────────────────────────────────────────────────────┘
@@ -2663,7 +2667,7 @@ docker run -d \
 
 **Bind mount diagram:**
 
-```
+```string
 Host Machine                Container
 ┌─────────────────┐        ┌─────────────────┐
 │                 │        │                 │
@@ -2716,7 +2720,7 @@ docker volume rm -f myvolume
 ### Volumes vs Bind Mounts
 
 | Feature | Volumes | Bind Mounts |
-|---------|---------|-------------|
+| --------- | --------- | ------------- |
 | **Managed by** | Docker | You |
 | **Location** | Docker area | Any host path |
 | **Backup** | Easier | Manual |
@@ -2724,7 +2728,7 @@ docker volume rm -f myvolume
 | **Performance** | Better (Docker Desktop) | Direct access |
 | **Use case** | Production data | Development |
 
-### Practical Examples
+### Practical Examples in Data Persistence
 
 #### Example 1: Database with Persistent Data
 
@@ -2828,7 +2832,7 @@ Port mapping connects container ports to host ports, making services accessible 
 
 ### Understanding Port Mapping
 
-```
+```string
 Outside World
     │
     │ Access via localhost:8080
@@ -2949,7 +2953,7 @@ EXPOSE 80 443
 # docker run -d -p 8080:80 myapp
 ```
 
-### Practical Examples
+### Practical Examples in Port Mapping
 
 #### Example 1: Web Server
 
@@ -3191,7 +3195,7 @@ services:
       - "5000:5000"
 ```
 
-### Environment Variables
+### Environment Variables Setting
 
 ```yaml
 version: '3.8'
@@ -3222,7 +3226,7 @@ services:
 
 **.env file:**
 
-```
+```env
 DB_HOST=db
 DB_PORT=5432
 REDIS_HOST=redis
@@ -3598,7 +3602,7 @@ Docker networks allow containers to communicate with each other and the outside 
 
 Docker provides several network drivers:
 
-```
+```string
 ┌──────────────────────────────────────────────────────┐
 │              Docker Network Drivers                   │
 └──────────────────────────────────────────────────────┘
@@ -3667,7 +3671,7 @@ docker run -d --name web --network mynetwork nginx
 
 **Diagram:**
 
-```
+```string
 ┌─────────────────────────────────────────┐
 │      Custom Bridge Network (mynetwork)  │
 │                                         │
@@ -3713,7 +3717,7 @@ docker network rm mynetwork
 docker network prune
 ```
 
-### Container Communication
+### Container Communication in Networks
 
 #### Same Network
 
@@ -3775,7 +3779,7 @@ docker run -d \
 
 **Security diagram:**
 
-```
+```string
 Frontend Network
 ┌─────────────────────────┐
 │      ┌──────────┐       │
@@ -3887,7 +3891,7 @@ docker inspect -f '{{range.NetworkSettings.Networks}}{{.IPAddress}}{{end}}' cont
 docker network inspect -f '{{range .Containers}}{{.Name}}: {{.IPv4Address}}{{println}}{{end}}' mynetwork
 ```
 
-### Practical Examples
+### Practical Examples in Networking
 
 #### Example 1: Three-Tier Application
 
@@ -4220,7 +4224,7 @@ COPY . /app
 
 #### Use .dockerignore
 
-```
+```file
 # .dockerignore
 .git
 .gitignore
@@ -4353,7 +4357,7 @@ RUN pip install -r requirements.txt
 COPY . .
 ```
 
-#### Use .dockerignore
+#### Use .dockerignore to Exclude Unnecessary Files
 
 Reduces build context size and speeds up builds.
 
