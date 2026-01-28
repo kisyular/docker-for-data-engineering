@@ -386,30 +386,211 @@ docker exec -it mysql-db mysql -u root -p
 
 ### From Another Docker Container
 
-Containers on the same network can connect using the service name:
+**The network is already set up!** When you run `docker compose up -d`, Docker automatically creates the `mysql-network` and your MySQL container is already connected to it.
 
-**docker-compose.yml:**
+#### Understanding the Network Setup
+
+Your docker-compose.yml includes:
+
+```yaml
+networks:
+  mysql-network:
+    driver: bridge
+```
+
+This means:
+
+- **Network is created automatically** - No manual setup needed
+- **MySQL is connected** - Already accessible from other containers
+- **DNS is enabled** - Containers can find each other by name
+
+#### Option 1: Add to Same docker-compose.yml (Recommended)
+
+If your application is part of the same project, add it to the same file:
 
 ```yaml
 services:
   mysql:
-    # ... mysql config
+    # ... existing mysql config
+    networks:
+      - mysql-network
 
   webapp:
     image: myapp
     environment:
-      - DB_HOST=mysql          # Use service name, not localhost!
-      - DB_PORT=3307
+      - DB_HOST=mysql          # Use service name, NOT localhost!
+      - DB_PORT=3306
       - DB_NAME=mydatabase
+      - DB_USER=myuser
+      - DB_PASSWORD=mypassword
     networks:
-      - mysql-network          # Must be on same network
+      - mysql-network          # Same network as MySQL
+    depends_on:
+      - mysql
+
+networks:
+  mysql-network:
+    driver: bridge
 ```
 
-**Connection string in your app:**
+Then run:
+
+```bash
+docker compose up -d
+```
+
+Both containers will be on the same network and can communicate!
+
+#### Option 2: Connect from Separate docker-compose.yml
+
+If your app is in a different project directory:
+
+```yaml
+# In your app's docker-compose.yml
+services:
+  webapp:
+    image: myapp
+    environment:
+      - DB_HOST=mysql
+      - DB_PORT=3306
+    networks:
+      - mysql_mysql-network    # Full network name (project_networkname)
+
+networks:
+  mysql_mysql-network:
+    external: true             # Use existing network
+```
+
+**Important:** The network name includes the project prefix! Check the actual name:
+
+```bash
+docker network ls
+# Look for: mysql_mysql-network
+```
+
+#### Connection Details
+
+From any container on `mysql-network`, connect to MySQL using:
+
+| Setting | Value |
+| --------- | ------- |
+| **Host** | `mysql` (service name) or `mysql_db` (container name) |
+| **Port** | `3306` |
+| **Database** | From your `.env` file |
+| **Username** | From your `.env` file |
+| **Password** | From your `.env` file |
+
+**Connection string format:**
 
 ```string
-mysql://myuser:mypassword@mysql:3307/mydatabase
+mysql://myuser:mypassword@mysql:3306/mydatabase
 ```
+
+**Critical Note:** When connecting from another container, use `mysql` or `mysql_db` as the host, **NOT** `localhost` or `127.0.0.1`!
+
+#### Verify Network Connectivity
+
+```bash
+# List all networks
+docker network ls
+
+# Inspect the mysql network
+docker network inspect mysql_mysql-network
+
+# See which containers are connected
+docker network inspect mysql_mysql-network | grep Name
+```
+
+#### Complete Example: Flask App + MySQL
+
+**Directory structure:**
+
+```file_structure
+mysql/
+  ├── docker-compose.yml
+  └── .env
+
+app/
+  ├── docker-compose.yml
+  ├── app.py
+  └── Dockerfile
+```
+
+**mysql/docker-compose.yml** (already exists):
+
+```yaml
+services:
+  mysql:
+    build: .
+    container_name: mysql_db
+    env_file:
+      - .env
+    networks:
+      - mysql-network
+
+networks:
+  mysql-network:
+    driver: bridge
+```
+
+**app/docker-compose.yml**:
+
+```yaml
+services:
+  flask-app:
+    build: .
+    ports:
+      - "5000:5000"
+    environment:
+      - DB_HOST=mysql_db
+      - DB_PORT=3306
+      - DB_NAME=mydatabase
+      - DB_USER=myuser
+      - DB_PASSWORD=mypassword
+    networks:
+      - mysql_mysql-network
+    depends_on:
+      - mysql
+
+networks:
+  mysql_mysql-network:
+    external: true
+```
+
+**app/app.py**:
+
+```python
+import pymysql
+import os
+
+# Connect using container name
+connection = pymysql.connect(
+    host='mysql_db',  # Container name, NOT localhost!
+    port=3306,
+    user=os.getenv('DB_USER'),
+    password=os.getenv('DB_PASSWORD'),
+    database=os.getenv('DB_NAME')
+)
+
+# Use the connection
+with connection.cursor() as cursor:
+    cursor.execute("SELECT * FROM users")
+    print(cursor.fetchall())
+```
+
+**Start both:**
+
+```bash
+# Start MySQL first
+cd mysql/
+docker compose up -d
+
+# Start your app
+cd ../app/
+docker compose up -d
+```
+
+Both containers can now communicate!
 
 ### Connection Examples
 
